@@ -11,6 +11,7 @@ brew "lua-language-server"
 brew "tree"
 brew "sshs"
 brew "starship"
+brew "atuin"
 
 if OS.mac?
   brew "coreutils"
