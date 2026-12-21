@@ -1,4 +1,3 @@
-tap "homebrew/bundle"
 brew "zsh"
 brew "fzf"
 brew "bat"
