@@ -1,6 +1,14 @@
 [user]
   email = 4278212+MattClarke131@users.noreply.github.com
   name = Matt Clarke
+  # Public half of the "github-signing" key; the private key lives in Bitwarden
+  signingKey = ~/.ssh/keys/git-signing.pub
+
+[commit]
+  gpgSign = true
+
+[tag]
+  gpgSign = true
 
 [core]
   editor = nvim
@@ -12,7 +20,7 @@
   format = ssh
 
 [gpg "ssh"]
-	defaultKeyCommand = ssh-add -L
+  allowedSignersFile = ~/dotfiles/git/allowed_signers
 
 [log]
   date = format-local:%a %Y-%m-%d %I:%M:%S %p
