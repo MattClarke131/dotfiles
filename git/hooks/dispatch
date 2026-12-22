@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Global git hook dispatcher, enabled by core.hooksPath in git/gitconfig.
+#
+# Every hook in this directory is a symlink to this script. For hook <hook> it:
+#   1. runs each checks/<hook>/<check> whose setting hooks.<hook>.<check> is true
+#   2. runs the repo's own .git/hooks/<hook>, which core.hooksPath makes git ignore
+#
+# Defaults are set in git/gitconfig; a check with no setting is off. Per repo:
+#   git config hooks.pre-commit.gitleaks false
+#
+# Check names may only use letters, digits and hyphens (git config key rules).
+# Checks get the hook's arguments but not its stdin, which is left for the
+# repo's own hook.
+
+hook_name=$(basename "$0")
+hooks_dir=$(cd "$(dirname "$0")" && pwd)
+
+for check in "$hooks_dir/checks/$hook_name"/*; do
+  [ -x "$check" ] || continue
+  setting="hooks.$hook_name.$(basename "$check")"
+  enabled=$(git config --type=bool --default false --get "$setting") || {
+    echo "$hook_name: could not read git config $setting" >&2
+    exit 1
+  }
+  [ "$enabled" = "true" ] || continue
+  "$check" "$@" </dev/null || exit $?
+done
+
+local_hook="$(git rev-parse --git-common-dir)/hooks/$hook_name"
+if [ -x "$local_hook" ]; then
+  exec "$local_hook" "$@"
+fi

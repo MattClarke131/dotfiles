@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Block commits whose staged changes look like they contain a secret.
+#
+# Skip for one commit: SKIP_GITLEAKS=1 git commit ...
+# Allow one line that is a false positive: end it with a `gitleaks:allow` comment.
+
+[ "${SKIP_GITLEAKS:-0}" = "1" ] && exit 0
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "warning: gitleaks not installed; skipping secret scan (brew install gitleaks)" >&2
+  exit 0
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --no-banner --verbose --log-level warn; then
+  echo "gitleaks: possible secret in staged changes; commit blocked." >&2
+  echo "False positive? Add a 'gitleaks:allow' comment on that line, or rerun with SKIP_GITLEAKS=1." >&2
+  exit 1
+fi

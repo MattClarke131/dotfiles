@@ -15,6 +15,13 @@
   pager = delta || less -R || cat
   excludesfile = ~/dotfiles/git/gitignore
   trustctime = false
+  # Global hooks; each repo's own .git/hooks still run via git/hooks/dispatch
+  hooksPath = ~/dotfiles/git/hooks
+
+# Global checks in git/hooks/checks/<hook>/<check>
+# Turn one off in a repo: git config hooks.pre-commit.gitleaks false
+[hooks "pre-commit"]
+  gitleaks = true
 
 [gpg]
   format = ssh

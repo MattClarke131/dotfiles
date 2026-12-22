@@ -12,6 +12,7 @@ brew "lua-language-server"
 brew "tree"
 brew "sshs"
 brew "starship"
+brew "gitleaks"
 brew "atuin"
 
 if OS.mac?
