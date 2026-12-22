@@ -190,6 +190,12 @@ installDotfile(
   'file'
 )
 installDotfile(
+  `${options.dotRoot}/starship.toml`,
+  `${process.env.HOME}/.config/starship.toml`,
+  null,
+  'file'
+)
+installDotfile(
   `${options.dotRoot}/tmux.conf`,
   `${process.env.HOME}/.tmux.conf`,
   null,
