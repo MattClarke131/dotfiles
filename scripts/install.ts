@@ -2,6 +2,7 @@
 
 import process from 'process'
 import fs from 'fs'
+import os from 'os'
 import path from 'path'
 import commandLineArgs from 'command-line-args'
 import chalk from 'chalk'
@@ -161,13 +162,13 @@ installDotfile(
 )
 installDotfile(
   `${options.dotRoot}/submodules/zsh-autosuggestions`,
-  `${process.env.HOME}/.oh-my-zsh/plugins/zsh-autosuggestions`,
+  `${process.env.HOME}/.oh-my-zsh/custom/plugins/zsh-autosuggestions`,
   null,
   'dir'
 )
 installDotfile(
   `${options.dotRoot}/submodules/zsh-syntax-highlighting`,
-  `${process.env.HOME}/.oh-my-zsh/plugins/zsh-syntax-highlighting`,
+  `${process.env.HOME}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting`,
   null,
   'dir'
 )
@@ -220,7 +221,7 @@ installDotfile(
   'file'
 )
 // Machine-specific gitconfig
-const hostname = require('os').hostname().replace('.local', '')
+const hostname = os.hostname().replace('.local', '')
 const machineGitconfigPath = `${options.dotRoot}/git/gitconfig.${hostname}`
 if (fs.existsSync(machineGitconfigPath)) {
   installDotfile(
