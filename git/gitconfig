@@ -1,7 +1,7 @@
 [user]
   email = 4278212+MattClarke131@users.noreply.github.com
   name = Matt Clarke
-  # Public half of the "github-signing" key; the private key lives in Bitwarden
+  # Public half of the "git-signing" key; the private key lives in Bitwarden
   signingKey = ~/.ssh/keys/git-signing.pub
 
 [commit]
