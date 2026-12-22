@@ -88,7 +88,7 @@ require('lazy').setup({
     },
   },
   {'romgrk/barbar.nvim',
-    version = '^1.0.0',
+    version = false, -- track master: v1.9.1 breaks on nvim 0.13 (BufModifiedSet removed)
     dependencies = {
       'lewis6991/gitsigns.nvim', -- OPTIONAL: for git status
       'nvim-tree/nvim-web-devicons', -- OPTIONAL: for file icons
