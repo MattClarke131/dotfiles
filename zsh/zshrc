@@ -94,20 +94,6 @@ setopt HIST_FIND_NO_DUPS           # Only show commands once when searching with
 # SECRETS
 [ -f "$HOME/.secrets" ] && source "$HOME/.secrets"
 
-# BITWARDEN SSH AGENT
-if [[ ! -S "$HOME/.ssh/bitwarden-agent.sock" ]]; then
-  if [[ -S "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock" ]]; then
-    mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-    ln -sf "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock" "$HOME/.ssh/bitwarden-agent.sock"
-  elif [[ -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
-    mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-    ln -sf "$HOME/.bitwarden-ssh-agent.sock" "$HOME/.ssh/bitwarden-agent.sock"
-  fi
-fi
-if [[ -S "$HOME/.ssh/bitwarden-agent.sock" ]]; then
-  export SSH_AUTH_SOCK="$HOME/.ssh/bitwarden-agent.sock"
-fi
-
 # ALIASES
 for file in $(\ls -A "$HOME"/dotfiles/zsh/aliases | grep -E '[^s][^w].$'); do
     source "$HOME"/dotfiles/zsh/aliases/"$file"
