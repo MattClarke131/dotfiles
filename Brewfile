@@ -1,4 +1,3 @@
-brew "zsh"
 brew "fzf"
 brew "bat"
 brew "git-delta"
