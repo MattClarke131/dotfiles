@@ -22,6 +22,7 @@
 # Turn one off in a repo: git config hooks.pre-commit.gitleaks false
 [hooks "pre-commit"]
   gitleaks = true
+  # shellcheck = true  (off by default; enable per repo)
 
 [gpg]
   format = ssh

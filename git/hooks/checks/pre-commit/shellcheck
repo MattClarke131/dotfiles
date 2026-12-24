@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Block commits whose staged sh/bash files fail shellcheck.
+#
+# Off by default. Turn on per repo: git config hooks.pre-commit.shellcheck true
+# Skip for one commit: SKIP_SHELLCHECK=1 git commit ...
+# Silence one finding: put `# shellcheck disable=SCxxxx` on the line above it.
+#
+# Lints the staged version of each added or modified file, not the working tree.
+# A file is linted if its shebang names sh, bash or dash, or if it has no
+# shebang and ends in .sh or .bash. Files with any other shebang (zsh, node...)
+# are skipped, as are shebang-less files whose first line is `#compdef` or that
+# carry a `# shellcheck shell=zsh` directive, since shellcheck can't lint zsh.
+
+[ "${SKIP_SHELLCHECK:-0}" = "1" ] && exit 0
+
+if ! command -v shellcheck >/dev/null 2>&1; then
+  echo "warning: shellcheck not installed; skipping shell lint (brew install shellcheck)" >&2
+  exit 0
+fi
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/shellcheck-hook.XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# Copy the staged .shellcheckrc, if any, so repo settings still apply.
+git cat-file -e :.shellcheckrc 2>/dev/null && git show :.shellcheckrc >"$tmp/.shellcheckrc"
+
+files=()
+# --raw -z gives ":oldmode newmode oldsha newsha status\0path\0" per entry.
+while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+  mode=$(echo "$meta" | cut -d' ' -f2)
+  case "$mode" in 100644 | 100755) ;; *) continue ;; esac # skip links, submodules
+
+  mkdir -p "$tmp/$(dirname "$path")"
+  git show ":$path" >"$tmp/$path" || exit 1
+
+  first=$(head -n 1 "$tmp/$path")
+  case "$first" in
+    '#!'*)
+      # Shebang decides: /bin/sh, /usr/bin/env bash, /bin/dash -e, ...
+      echo "$first" | grep -Eq '^#![[:space:]]*[^[:space:]]*/(env[[:space:]]+(-S[[:space:]]+)?)?(sh|bash|dash)([[:space:]]|$)' ||
+        continue
+      ;;
+    '#compdef'*) continue ;;
+    *)
+      case "$path" in *.sh | *.bash) ;; *) continue ;; esac
+      grep -Eq '^#[[:space:]]*shellcheck[[:space:]]+shell=zsh' "$tmp/$path" && continue
+      ;;
+  esac
+  files+=("$path")
+done < <(git diff --cached --raw -z --no-renames --diff-filter=AM)
+
+[ ${#files[@]} -eq 0 ] && exit 0
+
+# Run from the temp dir with repo-relative paths so errors name the real file.
+status=0
+for path in "${files[@]}"; do
+  args=()
+  # No shebang: tell shellcheck the dialect unless the file sets one itself.
+  if [ "$(head -c 2 "$tmp/$path")" != "#!" ] &&
+    ! grep -Eq '^#[[:space:]]*shellcheck[[:space:]]+shell=' "$tmp/$path"; then
+    args=(--shell=bash)
+  fi
+  (cd "$tmp" && shellcheck ${args[@]+"${args[@]}"} -- "$path") || status=1
+done
+
+if [ $status -ne 0 ]; then
+  echo "shellcheck: problems in staged shell scripts; commit blocked." >&2
+  echo "Fix them, add a '# shellcheck disable=SCxxxx' directive, or rerun with SKIP_SHELLCHECK=1." >&2
+  exit 1
+fi

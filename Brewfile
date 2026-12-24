@@ -12,6 +12,7 @@ brew "tree"
 brew "sshs"
 brew "starship"
 brew "gitleaks"
+brew "shellcheck"
 brew "atuin"
 
 if OS.mac?
